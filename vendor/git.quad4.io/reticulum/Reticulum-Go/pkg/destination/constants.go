@@ -25,9 +25,14 @@ const (
 	RatchetCount    = 512
 	RatchetInterval = 1800
 
-	announceBurstWindow = 10 * time.Second
-	announceBurstMax    = 8
-	// Warn at most once per destination per window about announce throttling.
-	// One warn is enough; repeated warns are just log noise for the same bug.
-	announceThrottleWarnCooldown = time.Minute
+	// announceTimebaseDefer is the single retry delay for an announce that
+	// lands in the same unix second as the previous emission.
+	announceTimebaseDefer = 2500 * time.Millisecond
+
+	// announceTimebaseMaxSkew is how far the stored unix second may sit
+	// ahead of the wall clock before it is treated as a backward step.
+	// One or two seconds still defer, matching the integer timebase.
+	// A larger step emits one announce and the same-second rule applies
+	// again, so a clock correction cannot mute the destination.
+	announceTimebaseMaxSkew = 2
 )

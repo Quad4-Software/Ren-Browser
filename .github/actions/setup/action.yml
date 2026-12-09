@@ -19,15 +19,15 @@ inputs:
   go-version:
     description: Go toolchain version
     required: false
-    default: "1.27.4"
+    default: "1.27.5"
   pnpm-version:
     description: pnpm version
     required: false
-    default: "12.23.0"
+    default: "12.26.0"
   task-version:
     description: Task version
     required: false
-    default: "3.54.0"
+    default: "3.55.0"
   wails-version:
     description: wails3 module version tag
     required: false
@@ -95,7 +95,7 @@ runs:
     - name: Setup Node.js
       uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
       with:
-        node-version: "26.13.1"
+        node-version: "26.15.0"
         cache: ${{ inputs.cache-node == 'true' && 'pnpm' || '' }}
         cache-dependency-path: pnpm-lock.yaml
 

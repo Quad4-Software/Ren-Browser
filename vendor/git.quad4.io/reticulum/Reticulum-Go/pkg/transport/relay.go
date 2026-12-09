@@ -58,7 +58,7 @@ func (lt *linkRelayTable) put(linkID []byte, entry *LinkRelayEntry) {
 	defer lt.mu.Unlock()
 	if len(lt.entries) >= maxLinkRelayEntries {
 		// Evict a batch of the oldest unvalidated entries in one sorted
-		// pass. The previous scan ran O(n) on every put once full; batching
+		// pass. The previous scan ran O(n) on every put once full. Batching
 		// keeps the table below the cap for thousands of inserts at a time.
 		removed := evictOldestMapKeys(lt.entries,
 			func(e *LinkRelayEntry) time.Time {
@@ -345,6 +345,10 @@ func (t *Transport) forwardTransportPacket(pkt *packet.Packet, raw []byte, sourc
 		}
 		return true
 	}
+	if !t.ifacRelayAllowed(sourceIface, path.Interface) {
+		t.noteIFACRelayDrop(sourceIface, path.Interface)
+		return true
+	}
 
 	fromLocal := isLocalClientInterface(sourceIface)
 	newHops := linkRelayAccountedHops(pkt.Hops, fromLocal)
@@ -468,6 +472,53 @@ func (t *Transport) forwardLocalClientPacket(pkt *packet.Packet, raw []byte, sou
 	return true
 }
 
+// forwardInboundToLocalClient routes a packet received from the network to a
+// destination owned by a shared-instance local client. Python marks such
+// destinations in the path table with hops == 0 and the client interface as
+// the next hop (Transport.py for_local_client), so an inbound packet for a
+// non-local destination whose path entry has zero hops and points at a local
+// client interface is forwarded there. The wire hop count is preserved: the
+// local socket is not a wire hop, matching client-announce accounting.
+func (t *Transport) forwardInboundToLocalClient(pkt *packet.Packet, raw []byte, sourceIface common.NetworkInterface) bool {
+	if pkt == nil || pkt.PacketType == packet.PacketTypeAnnounce {
+		return false
+	}
+	if sourceIface != nil && isLocalClientInterface(sourceIface) {
+		return false
+	}
+	destHash := pkt.DestinationHash
+	if len(destHash) > identity.TruncatedHashLength/8 {
+		destHash = destHash[:identity.TruncatedHashLength/8]
+	}
+	destKey := hash16FromSlice(destHash)
+
+	t.mutex.RLock()
+	path, hasPath := t.paths[pathMapKey(destHash)]
+	_, isLocal := t.destinations[destKey]
+	t.mutex.RUnlock()
+
+	if isLocal || !hasPath || path == nil || path.Interface == nil {
+		return false
+	}
+	if path.HopCount != 0 || !isLocalClientInterface(path.Interface) {
+		return false
+	}
+	if path.Interface == sourceIface {
+		return true
+	}
+
+	if debug.Enabled(debug.DebugVerbose) {
+		debug.Log(debug.DebugVerbose, "Forwarding inbound packet to local client",
+			"dest_hash", debug.Hex(destHash),
+			"client_iface", path.Interface.GetName())
+	}
+	out := append([]byte(nil), raw...)
+	if err := sendOnInterface(path.Interface, out, ""); err != nil {
+		debug.Log(debug.DebugError, "Failed to forward inbound packet to local client", "error", err)
+	}
+	return true
+}
+
 func (t *Transport) recordLinkRelay(raw []byte, recvIface common.NetworkInterface, path *common.Path, takenHops int) {
 	if t.linkTable == nil {
 		return
@@ -580,6 +631,10 @@ func (t *Transport) forwardLinkData(linkID []byte, raw []byte, sourceIface commo
 	if outIface == nil || !outIface.IsEnabled() {
 		return true
 	}
+	if !t.ifacRelayAllowed(sourceIface, outIface) {
+		t.noteIFACRelayDrop(sourceIface, outIface)
+		return true
+	}
 
 	out := rewriteHopsOnly(raw, accounted)
 	if debug.Enabled(debug.DebugVerbose) {
@@ -663,6 +718,10 @@ func (t *Transport) relayBridgedLinkRequestHT1(pkt *packet.Packet, raw []byte, s
 		}
 		return true
 	}
+	if !t.ifacRelayAllowed(sourceIface, path.Interface) {
+		t.noteIFACRelayDrop(sourceIface, path.Interface)
+		return true
+	}
 
 	fromLocal := isLocalClientInterface(sourceIface)
 	newHops := linkRelayAccountedHops(pkt.Hops, fromLocal)
@@ -719,6 +778,10 @@ func (t *Transport) discoveryFanoutIfaces(exclude common.NetworkInterface) []com
 			}
 			continue
 		}
+		if !t.ifacRelayAllowed(exclude, iface) {
+			t.noteIFACRelayDrop(exclude, iface)
+			continue
+		}
 		ifaces = append(ifaces, iface)
 	}
 	return ifaces
@@ -732,7 +795,7 @@ func (t *Transport) rebroadcastPathRequest(destHash, requestorTransportID, tag, 
 	if len(ifaces) == 0 {
 		return
 	}
-	// Relayed PRs carry their ext payload as received; unstamped requests
+	// Relayed PRs carry their ext payload as received. Unstamped requests
 	// relayed by a stamp-aware node get the lenient 0xFF placeholder
 	// (RNS 1.6.0 transition behaviour when STAMP_PRS is on).
 	if ext == nil && t.StampPRs() {

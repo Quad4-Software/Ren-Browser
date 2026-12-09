@@ -293,9 +293,13 @@ func RunLoopbackSpeedtest(opt SpeedtestOptions) (SpeedtestResult, error) {
 	// pipe needs the announce emitted synchronously for the link to find a path.
 	cfgA := &common.ReticulumConfig{}
 	cfgA.Stamps.StampDestinationsSet = true
+	cfgA.Stamps.StampLRsSet = true
+	cfgA.Stamps.EnforceStampsSet = true
 	trA := transport.NewTransport(cfgA)
 	cfgB := &common.ReticulumConfig{}
 	cfgB.Stamps.StampDestinationsSet = true
+	cfgB.Stamps.StampLRsSet = true
+	cfgB.Stamps.EnforceStampsSet = true
 	trB := transport.NewTransport(cfgB)
 
 	pa := newSpeedPipe("speedpipeA")
@@ -414,15 +418,17 @@ type speedPipe struct {
 
 func newSpeedPipe(name string) *speedPipe {
 	p := &speedPipe{
-		Name:    name,
-		Type:    common.IFTypeUDP,
-		Enabled: true,
-		Online:  true,
-		Bitrate: 1_000_000_000,
-		MTU:     common.DefaultMTU,
-		online:  true,
-		inbox:   make(chan []byte, speedPipeInbox),
-		stop:    make(chan struct{}),
+		BaseInterface: common.BaseInterface{
+			Name:    name,
+			Type:    common.IFTypeUDP,
+			Enabled: true,
+			Online:  true,
+			Bitrate: 1_000_000_000,
+			MTU:     common.DefaultMTU,
+		},
+		online: true,
+		inbox:  make(chan []byte, speedPipeInbox),
+		stop:   make(chan struct{}),
 	}
 	go p.dispatch()
 	return p

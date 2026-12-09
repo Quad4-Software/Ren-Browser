@@ -28,10 +28,11 @@ const (
 	PathfinderE = 60 * 60 * 24 * 7
 
 	// PathPersistMinInterval is the minimum gap between dirty periodic flushes
-	// of the path table. Python Reticulum persists the full table every 12
-	// hours, with bounded graceful writes when local clients detach and a
-	// final write on shutdown. Shutdown uses savePathTableSync (force).
-	PathPersistMinInterval = 12 * time.Hour
+	// of the path table. Python rewrites the full table every 12 hours.
+	// Go writes the same msgpack file sooner so a crash loses at most this
+	// much newly learned state. A clean table is not rewritten. Shutdown
+	// and the last local client detach still force a write.
+	PathPersistMinInterval = 15 * time.Minute
 
 	// KnownDestinationsInterval is how often known destinations are cleaned
 	// (Python known_destinations_interval).
@@ -172,7 +173,7 @@ const (
 )
 
 // Path table sharding tuning (RNS 1.6.0). Vars rather than consts so
-// tests can shrink the windows; production code must not reassign them.
+// tests can shrink the windows. Production code must not reassign them.
 
 var (
 	// UnusedPathLinger is how long a never-used path stays in the table on
@@ -192,12 +193,12 @@ var (
 	PathSlowLingerFactor = 10
 
 	// PathPoolUnusedMax is the maximum number of never-used paths kept
-	// in the table (Python PATH_POOL_UNUSED_MAX, RNS 1.6.1). Declared as
+	// in the table (Python PATH_POOL_UNUSED_MAX, RNS 1.6.2). Declared as
 	// var so tests can shrink the pool.
 	PathPoolUnusedMax = 1536
 
 	// PathPoolUnusedMin is the minimum unused-path pool target
-	// (Python PATH_POOL_UNUSED_MIN, RNS 1.6.1).
+	// (Python PATH_POOL_UNUSED_MIN, RNS 1.6.2).
 	PathPoolUnusedMin = 512
 
 	// PathPoolUsedTarget is the used-path count at which the unused

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Update Reticulum-Go to v1.6.3
+- Move the Go baseline to 1.27.5, including the patched mobile toolchain pin, and refresh Go dependencies (sqlite 1.64.0, webtransport-go 0.14.0, golang.org/x/crypto 0.60.0 and x/net 0.64.0)
+- Move CI to Node.js 26.15.0, pnpm 12.26.0, and Task 3.55.0, and bump the TinyGo extension build to 0.45.0
+- Refresh frontend dependencies, including Svelte 5.59.2, Vite 8.4.1, Vitest 5.1.2, Playwright 1.65.2, DOMPurify 3.5.0, marked 18.4.0, and @lucide/svelte 1.86.0
+- Re-vendor Go modules with the Wails and Micron patches reapplied and verified
+
 ## [0.6.2] [released] - 2026-11-27
 
 ### Fixed

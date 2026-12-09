@@ -4,7 +4,7 @@ So arbeiten Sie lokal an Ren Browser.
 
 ## Voraussetzungen
 
-- Go 1.27.4+
+- Go 1.27.5+
 - Node.js 26+ und pnpm 12+
 - Task (empfohlen)
 - Reticulum-Konfiguration für Live-Mesh-Tests (optional)

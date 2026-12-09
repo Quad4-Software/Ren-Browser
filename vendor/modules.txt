@@ -11,7 +11,7 @@ git.quad4.io/libraries/msgpack/v5/pkg/msgpack/msgpcode
 git.quad4.io/libraries/tagparser/v2/internal
 git.quad4.io/libraries/tagparser/v2/internal/parser
 git.quad4.io/libraries/tagparser/v2/pkg/tagparser
-# git.quad4.io/reticulum/Reticulum-Go v1.6.1-0.20261126222014-01045d6d96ba => ./third_party/reticulum-go
+# git.quad4.io/reticulum/Reticulum-Go v1.6.3 => ./third_party/reticulum-go
 ## explicit; go 1.27.4
 git.quad4.io/reticulum/Reticulum-Go/internal/sqlitestore
 git.quad4.io/reticulum/Reticulum-Go/internal/storage
@@ -50,8 +50,8 @@ git.quad4.io/reticulum/Reticulum-Go/pkg/transport
 github.com/adrg/xdg
 github.com/adrg/xdg/internal/pathutil
 github.com/adrg/xdg/internal/userdirs
-# github.com/coder/websocket v1.8.15
-## explicit; go 1.23
+# github.com/coder/websocket v1.8.16
+## explicit; go 1.26
 github.com/coder/websocket
 github.com/coder/websocket/internal/bpool
 github.com/coder/websocket/internal/errd
@@ -96,7 +96,7 @@ github.com/mdlayher/socket
 # github.com/mdlayher/vsock v1.4.0
 ## explicit; go 1.26.0
 github.com/mdlayher/vsock
-# github.com/ncruces/go-strftime v1.1.0
+# github.com/ncruces/go-strftime v1.2.0
 ## explicit; go 1.24
 github.com/ncruces/go-strftime
 # github.com/quic-go/qpack v0.6.0
@@ -123,7 +123,7 @@ github.com/quic-go/quic-go/qlog
 github.com/quic-go/quic-go/qlogwriter
 github.com/quic-go/quic-go/qlogwriter/jsontext
 github.com/quic-go/quic-go/quicvarint
-# github.com/quic-go/webtransport-go v0.13.0
+# github.com/quic-go/webtransport-go v0.14.0
 ## explicit; go 1.26.0
 github.com/quic-go/webtransport-go
 # github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
@@ -211,7 +211,7 @@ go.bug.st/serial/unixutils
 ## explicit; go 1.20
 go.uber.org/goleak
 go.uber.org/goleak/internal/stack
-# golang.org/x/crypto v0.59.0
+# golang.org/x/crypto v0.60.0
 ## explicit; go 1.26.0
 golang.org/x/crypto/argon2
 golang.org/x/crypto/blake2b
@@ -221,7 +221,7 @@ golang.org/x/crypto/curve25519
 golang.org/x/crypto/hkdf
 golang.org/x/crypto/internal/alias
 golang.org/x/crypto/internal/poly1305
-# golang.org/x/net v0.63.0
+# golang.org/x/net v0.64.0
 ## explicit; go 1.26.0
 golang.org/x/net/bpf
 golang.org/x/net/html
@@ -258,7 +258,7 @@ kernel.org/pub/linux/libs/security/libcap/psx
 # micron-parser-go v1.3.0 => github.com/Quad4-Software/Micron-Parser-Go v1.3.0
 ## explicit; go 1.27.1
 micron-parser-go/micron
-# modernc.org/libc v1.82.14
+# modernc.org/libc v1.83.0
 ## explicit; go 1.26.0
 modernc.org/libc
 modernc.org/libc/errno
@@ -293,7 +293,7 @@ modernc.org/mathutil
 # modernc.org/memory v1.13.1
 ## explicit; go 1.23.0
 modernc.org/memory
-# modernc.org/sqlite v1.63.0
+# modernc.org/sqlite v1.64.0
 ## explicit; go 1.26.0
 modernc.org/sqlite
 modernc.org/sqlite/lib

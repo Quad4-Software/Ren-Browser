@@ -12,6 +12,7 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"git.quad4.io/libraries/msgpack/v5/pkg/msgpack"
@@ -104,9 +105,13 @@ type Destination struct {
 	stampValue  float64
 	stampGenMu  sync.Mutex
 
-	announceWindowStart      time.Time
-	announceWindowCount      int
-	announceThrottleWarnedAt time.Time
+	announceTimebase int64
+	timebaseDeferred bool
+	// timebaseGen invalidates a deferred retry when a backward clock step
+	// already emitted the one announce that step is allowed to send.
+	timebaseGen uint64
+
+	stampWarming atomic.Bool
 
 	requestHandlers map[string]*RequestHandler
 
@@ -247,6 +252,50 @@ func (d *Destination) ExpandName() string {
 	return ExpandAppName(d.appName, d.aspects...)
 }
 
+// sameSecondAnnounce defers or drops a non-path-response announce that
+// would reuse the unix second already written into the last random hash.
+// Caller holds d.mutex. On a defer or a drop the mutex is released and
+// the caller returns nil. One timer retries the deferred announce.
+func (d *Destination) sameSecondAnnounce(pathResponse bool, tag []byte, attached common.NetworkInterface) bool {
+	now := time.Now().Unix()
+	if !pathResponse && d.announceTimebase != 0 && now < d.announceTimebase && d.announceTimebase-now > announceTimebaseMaxSkew {
+		// The stored second is in the future. Drop any retry that was
+		// waiting on it and let this call emit once under the new clock.
+		d.timebaseGen++
+		d.timebaseDeferred = false
+		d.announceTimebase = 0
+		debug.Log(debug.DebugVerbose, "Announce timebase reset after backward clock step", "name", d.ExpandName())
+	}
+	if pathResponse || d.announceTimebase == 0 || now > d.announceTimebase {
+		return false
+	}
+	name := d.ExpandName()
+	if d.timebaseDeferred {
+		d.mutex.Unlock()
+		debug.Log(debug.DebugWarning, "Timebase-equivalent announce emission with already deferred announce attempted, dropping", "name", name)
+		return true
+	}
+	d.timebaseGen++
+	gen := d.timebaseGen
+	d.timebaseDeferred = true
+	tagCopy := append([]byte(nil), tag...)
+	d.mutex.Unlock()
+	debug.Log(debug.DebugVerbose, "Deferring timebase-equivalent announce", "name", name)
+	time.AfterFunc(announceTimebaseDefer, func() {
+		d.mutex.Lock()
+		if d.timebaseGen != gen {
+			d.mutex.Unlock()
+			return
+		}
+		d.timebaseDeferred = false
+		d.mutex.Unlock()
+		if err := d.Announce(false, tagCopy, attached); err != nil {
+			debug.Log(debug.DebugError, "Deferred announce failed", "error", err, "name", name)
+		}
+	})
+	return true
+}
+
 // Announce builds and sends an announce packet on registered interfaces.
 // Returns ErrDestTransportNotSet, ErrDestAnnounceRequiresIn,
 // ErrDestAnnounceNoInterfaces, or ErrDestAnnounceNoWritable when no usable
@@ -272,33 +321,8 @@ func (d *Destination) Announce(pathResponse bool, tag []byte, attachedInterface 
 		d.mutex.Unlock()
 		return common.ErrDestTransportNotSet
 	}
-
-	if !pathResponse {
-		now := time.Now()
-		if now.Sub(d.announceWindowStart) > announceBurstWindow {
-			d.announceWindowStart = now
-			d.announceWindowCount = 0
-		}
-		d.announceWindowCount++
-		if d.announceWindowCount > announceBurstMax {
-			throttled := d.announceWindowCount
-			hashPrefix := fmt.Sprintf("%x", d.hashValue[:8])
-			name := d.ExpandName()
-			warn := now.Sub(d.announceThrottleWarnedAt) >= announceThrottleWarnCooldown
-			if warn {
-				d.announceThrottleWarnedAt = now
-			}
-			d.mutex.Unlock()
-			if warn {
-				debug.Log(debug.DebugWarning,
-					"Destination announce rate exceeds burst limit (8 per 10s). Announce dropped. Throttle the announce loop.",
-					"dest_hash", hashPrefix,
-					"name", name,
-					"count", throttled,
-				)
-			}
-			return common.ErrDestAnnounceThrottled
-		}
+	if d.sameSecondAnnounce(pathResponse, tag, attachedInterface) {
+		return nil
 	}
 
 	appData := d.defaultAppData
@@ -356,11 +380,13 @@ func (d *Destination) Announce(pathResponse bool, tag []byte, attachedInterface 
 	}
 
 	packet, err := announceObj.GetPacket()
-	transport := d.transport
-	d.mutex.Unlock()
 	if err != nil {
+		d.mutex.Unlock()
 		return fmt.Errorf("failed to create announce packet: %w", err)
 	}
+	d.announceTimebase = time.Now().Unix()
+	transport := d.transport
+	d.mutex.Unlock()
 
 	if pathResponse && tag != nil {
 		debug.Log(debug.DebugVerbose, "Sending path response announce", "tag", fmt.Sprintf("%x", tag))
@@ -369,7 +395,7 @@ func (d *Destination) Announce(pathResponse bool, tag []byte, attachedInterface 
 	var lastErr error
 	sent := 0
 	if attachedInterface != nil {
-		if localAnnounceAllowed(attachedInterface, attachedInterface) {
+		if localAnnounceAllowed(attachedInterface, attachedInterface) && transportAllowsLocalIFAC(transport, attachedInterface) {
 			debug.Log(debug.DebugVerbose, "Sending announce to attached interface", "name", attachedInterface.GetName())
 			if err := attachedInterface.Send(packet, ""); err != nil {
 				debug.Log(debug.DebugError, "Failed to send announce on attached interface", "error", err)
@@ -377,6 +403,8 @@ func (d *Destination) Announce(pathResponse bool, tag []byte, attachedInterface 
 			} else {
 				sent++
 			}
+		} else if !transportAllowsLocalIFAC(transport, attachedInterface) {
+			debug.Log(debug.DebugVerbose, "ifac_only skipped announce on an interface without IFAC", "name", attachedInterface.GetName())
 		} else if !common.InterfaceAllowsOutgoing(attachedInterface) {
 			debug.Log(debug.DebugVerbose, "Skipping announce on receive-only attached interface", "name", attachedInterface.GetName())
 		}
@@ -392,6 +420,10 @@ func (d *Destination) Announce(pathResponse bool, tag []byte, attachedInterface 
 				} else if iface != nil && iface.GetMode() == common.IFModeAccessPoint {
 					debug.Log(debug.DebugVerbose, "Skipping announce on access-point interface", "name", name)
 				}
+				continue
+			}
+			if !transportAllowsLocalIFAC(transport, iface) {
+				debug.Log(debug.DebugVerbose, "ifac_only skipped announce on an interface without IFAC", "name", name)
 				continue
 			}
 			debug.Log(debug.DebugVerbose, "Sending announce to interface", "name", name)
@@ -430,6 +462,18 @@ func localAnnounceAllowed(iface, attached common.NetworkInterface) bool {
 		return false
 	}
 	return true
+}
+
+type localIFACGate interface {
+	AllowLocalIFACEgress(common.NetworkInterface) bool
+}
+
+func transportAllowsLocalIFAC(tr Transport, iface common.NetworkInterface) bool {
+	gate, ok := tr.(localIFACGate)
+	if !ok || gate == nil {
+		return true
+	}
+	return gate.AllowLocalIFACEgress(iface)
 }
 
 // AcceptsLinks marks whether this destination should accept incoming links.
