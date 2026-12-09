@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Move CI to Node.js 26.15.0, pnpm 12.26.0, and Task 3.55.0, and bump the TinyGo extension build to 0.45.0
 - Refresh frontend dependencies, including Svelte 5.59.2, Vite 8.4.1, Vitest 5.1.2, Playwright 1.65.2, DOMPurify 3.5.0, marked 18.4.0, and @lucide/svelte 1.86.0
 - Re-vendor Go modules with the Wails and Micron patches reapplied and verified
+- Bump pinned GitHub Actions (setup-node 7.2.0, harden-runner 2.24.0) and refresh Docker base image digests
+- Client mode drops every announce except Nomad Network nodes (`nomadnetwork.node`) at transport ingress. Transport mode is unchanged.
+
+### Added
+
+- Dependabot config for GitHub Actions, Go modules, frontend packages, and Dockerfiles with a 7-day cooldown
 
 ## [0.6.2] [released] - 2026-11-27
 

@@ -4,11 +4,13 @@ package rns
 import (
 	"os"
 	"path/filepath"
+	"slices"
 
 	"git.quad4.io/reticulum/Reticulum-Go/pkg/common"
 	"git.quad4.io/reticulum/Reticulum-Go/pkg/reticulumconfig"
 
 	"renbrowser/internal/brand"
+	"renbrowser/internal/nomadnet"
 )
 
 func ensureRenBrowserConfig(path string) error {
@@ -53,6 +55,7 @@ func applyRenBrowserDefaults(cfg *common.ReticulumConfig) {
 	// Client mode keeps tighter RAM budgets even when the config file omits
 	// the new keys. Explicit positive values in the file win.
 	if !cfg.EnableTransport {
+		restrictAnnouncesToNomadnet(cfg)
 		if cfg.MaxInMemoryPaths == 0 {
 			cfg.MaxInMemoryPaths = renBrowserDefaultMaxPaths
 		}
@@ -65,6 +68,18 @@ func applyRenBrowserDefaults(cfg *common.ReticulumConfig) {
 		if cfg.SoftMemoryLimitBytes == 0 {
 			cfg.SoftMemoryLimitBytes = renBrowserDefaultSoftMemory
 		}
+	}
+}
+
+// restrictAnnouncesToNomadnet makes a client-mode transport drop every
+// announce except Nomad Network node announces (plus any destination type a
+// local component registers, such as interface discovery). Types the user
+// listed under [filter] allowed_types are kept.
+func restrictAnnouncesToNomadnet(cfg *common.ReticulumConfig) {
+	cfg.Filter.RequiredOnly = true
+	cfg.Filter.RequiredOnlySet = true
+	if !slices.Contains(cfg.Filter.AllowedTypes, nomadnet.AspectKey) {
+		cfg.Filter.AllowedTypes = append(cfg.Filter.AllowedTypes, nomadnet.AspectKey)
 	}
 }
 
