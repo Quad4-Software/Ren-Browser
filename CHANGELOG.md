@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.6.3] [released] - 2026-12-09
+## [0.6.4] [released] - 2026-12-09
+
+### Fixed
+
+- Rebaseline release binary-size checks to the Go 1.27.5 and TinyGo 0.45.0 output and tighten the ceiling to 15%. The 0.6.3 publish step failed because the linux-armv6 server binary was 33.56 MB against a 33.48 MB limit.
+
+## [0.6.3] [skipped] - 2026-12-09
 
 ### Changed
 

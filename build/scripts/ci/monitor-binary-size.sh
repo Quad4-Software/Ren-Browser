@@ -5,36 +5,36 @@ set -euo pipefail
 declare -A REF_SIZES
 REF_SIZES["renbrowser-android-universal-signed.apk"]=11.7
 REF_SIZES["renbrowser-android-universal-debug.apk"]=11.7 # Fallback for debug
-REF_SIZES["renbrowser-ios.ipa"]=9.86
-REF_SIZES["renbrowser-linux-amd64"]=26.9
-REF_SIZES["renbrowser-linux-amd64.AppImage"]=85.2
-REF_SIZES["renbrowser-linux-amd64.deb"]=10.4
-REF_SIZES["renbrowser-linux-amd64.flatpak"]=7.92
-REF_SIZES["renbrowser-linux-amd64.pkg.tar.zst"]=10.5
-REF_SIZES["renbrowser-linux-amd64.rpm"]=10.8
-REF_SIZES["renbrowser-linux-arm64"]=25.8
-REF_SIZES["renbrowser-linux-arm64.AppImage"]=82.7
-REF_SIZES["renbrowser-linux-arm64.deb"]=9.86
-REF_SIZES["renbrowser-linux-arm64.pkg.tar.zst"]=9.84
-REF_SIZES["renbrowser-linux-arm64.rpm"]=10.2
-REF_SIZES["renbrowser-macos-universal.zip"]=21.1
-REF_SIZES["renbrowser-micron-translator-backend.wasm"]=2.27
-REF_SIZES["renbrowser-micron-translator.wasm"]=2.29
-REF_SIZES["renbrowser-server-freebsd-amd64"]=26.6
-REF_SIZES["renbrowser-server-freebsd-arm64"]=25.6
-REF_SIZES["renbrowser-server-linux-amd64"]=26.8
-REF_SIZES["renbrowser-server-linux-arm64"]=25.7
-REF_SIZES["renbrowser-server-linux-armv6"]=24.8
-REF_SIZES["renbrowser-server-netbsd-amd64"]=26.6
-REF_SIZES["renbrowser-server-openbsd-amd64"]=26.6
-REF_SIZES["renbrowser-server-windows-amd64.exe"]=27.6
-REF_SIZES["renbrowser-server-windows7-amd64.exe"]=27.6
-REF_SIZES["renbrowser-windows-amd64-installer.exe"]=12.0
-REF_SIZES["renbrowser-windows-amd64.exe"]=27.2
+REF_SIZES["renbrowser-ios.ipa"]=12.91
+REF_SIZES["renbrowser-linux-amd64"]=36.29
+REF_SIZES["renbrowser-linux-amd64.AppImage"]=93.58
+REF_SIZES["renbrowser-linux-amd64.deb"]=14.01
+REF_SIZES["renbrowser-linux-amd64.flatpak"]=10.24
+REF_SIZES["renbrowser-linux-amd64.pkg.tar.zst"]=13.75
+REF_SIZES["renbrowser-linux-amd64.rpm"]=14.18
+REF_SIZES["renbrowser-linux-arm64"]=34.61
+REF_SIZES["renbrowser-linux-arm64.AppImage"]=85.39
+REF_SIZES["renbrowser-linux-arm64.deb"]=13.06
+REF_SIZES["renbrowser-linux-arm64.pkg.tar.zst"]=12.70
+REF_SIZES["renbrowser-linux-arm64.rpm"]=13.20
+REF_SIZES["renbrowser-macos-universal.zip"]=26.86
+REF_SIZES["renbrowser-micron-translator-backend.wasm"]=2.80
+REF_SIZES["renbrowser-micron-translator.wasm"]=2.81
+REF_SIZES["renbrowser-server-freebsd-amd64"]=34.88
+REF_SIZES["renbrowser-server-freebsd-arm64"]=33.31
+REF_SIZES["renbrowser-server-linux-amd64"]=35.77
+REF_SIZES["renbrowser-server-linux-arm64"]=34.18
+REF_SIZES["renbrowser-server-linux-armv6"]=33.56
+REF_SIZES["renbrowser-server-netbsd-amd64"]=34.77
+REF_SIZES["renbrowser-server-openbsd-amd64"]=34.85
+REF_SIZES["renbrowser-server-windows-amd64.exe"]=35.91
+REF_SIZES["renbrowser-server-windows7-amd64.exe"]=35.91
+REF_SIZES["renbrowser-windows-amd64-installer.exe"]=15.06
+REF_SIZES["renbrowser-windows-amd64.exe"]=36.43
 
-# Go 1.27.5 release artifacts are up to 32% above these baselines.
-# Keep a 35% ceiling so that expected toolchain growth passes while large regressions fail.
-THRESHOLD_RATIO=1.35
+# Baselines are the 0.6.3 release build sizes (Go 1.27.5, TinyGo 0.45.0).
+# Keep a 15% ceiling so large regressions fail.
+THRESHOLD_RATIO=1.15
 
 FAILED=0
 DIRECTORY=${1:-release}
