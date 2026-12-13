@@ -54,7 +54,7 @@
     "eslint-plugin-svelte": "^3.24.1",
     "globals": "^17.15.0",
     "happy-dom": "^21.0.4",
-    "knip": "^6.50.0",
+    "knip": "^6.53.0",
     "pixelmatch": "^8.0.0",
     "playwright": "^1.65.2",
     "pngjs": "^7.0.0",
