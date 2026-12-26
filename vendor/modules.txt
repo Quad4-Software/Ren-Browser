@@ -11,7 +11,7 @@ git.quad4.io/libraries/msgpack/v5/pkg/msgpack/msgpcode
 git.quad4.io/libraries/tagparser/v2/internal
 git.quad4.io/libraries/tagparser/v2/internal/parser
 git.quad4.io/libraries/tagparser/v2/pkg/tagparser
-# git.quad4.io/reticulum/Reticulum-Go v1.6.3 => ./third_party/reticulum-go
+# git.quad4.io/reticulum/Reticulum-Go v1.6.4 => ./third_party/reticulum-go
 ## explicit; go 1.27.5
 git.quad4.io/reticulum/Reticulum-Go/internal/sqlitestore
 git.quad4.io/reticulum/Reticulum-Go/internal/storage

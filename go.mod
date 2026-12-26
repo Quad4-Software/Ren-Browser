@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	git.quad4.io/libraries/msgpack/v5 v5.9.3
-	git.quad4.io/reticulum/Reticulum-Go v1.6.3
+	git.quad4.io/reticulum/Reticulum-Go v1.6.4
 	github.com/adrg/xdg v0.5.3
 	github.com/tetratelabs/wazero v1.12.0
 	github.com/wailsapp/wails/v3 v3.1.0

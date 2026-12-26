@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Update Reticulum-Go to current master after v1.6.3, including RNS 1.6 interop, receipt-proof, resource, and idle-spin fixes
+- Update Reticulum-Go to v1.6.4
 - Refresh Go dependencies to golang.org/x/crypto 0.62.0, x/net 0.65.0, x/sys 0.51.0, and x/term 0.49.0
 - Move CI to Node.js 26.15.1 and pnpm 12.30.1, and bump Trivy to 0.77.0
 - Refresh frontend dependencies, including Svelte 5.62.0, Vite 8.4.4, Playwright 1.66.1, DOMPurify 3.5.1, marked 18.4.2, bits-ui 2.24.2, and @lucide/svelte 1.94.0. Keep svelte-check at 4.7.9 because 4.8 requires a TypeScript 7 content mapper for `--tsgo`
