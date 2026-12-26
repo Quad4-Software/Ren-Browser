@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Bound plugin signature zip reads to the declared entry size and the existing archive limits so gosec no longer reports unbounded decompression reads
+- Retry GitHub Pages deploys once when the first publish attempt fails with a transient error
 
 ## [0.6.4] [released] - 2026-12-09
 
