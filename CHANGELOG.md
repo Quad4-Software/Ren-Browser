@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.5] [released] - 2026-12-26
+
 ### Added
 
 - Windows portable zip that stores browser and Reticulum data beside the executable
