@@ -195,6 +195,7 @@ type Transport struct {
 	growMu                sync.Mutex
 	pendingAnnounceJobs   []delayedAnnounceJob
 	pendingAnnounceMu     sync.Mutex
+	announceFwdKick       chan struct{}
 	pathfinder            *pathfinder.PathFinder
 	announceHandlers      []announce.Handler
 	destFilters           *destinationFilters
@@ -458,6 +459,7 @@ func NewTransport(cfg *common.ReticulumConfig) *Transport {
 		ifaceStates:              newIfaceStateTable(),
 		pendingDiscoveryPRs:      make([]pendingDiscoveryPR, 0, maxQueuedDiscoveryPRs),
 		done:                     make(chan struct{}),
+		announceFwdKick:          make(chan struct{}, 1),
 		startTime:                time.Now(),
 		pathPoolLastChecked:      time.Now(),
 		lastMgmtAnnounce:         time.Now().Add(-MgmtAnnounceInterval + MgmtAnnounceFirstDelay),
@@ -614,8 +616,33 @@ func (t *Transport) startMaintenanceJobs() {
 	defer ticker.Stop()
 	announceTicker := time.NewTicker(announceTableCheckInterval)
 	defer announceTicker.Stop()
-	announceFwdTicker := time.NewTicker(announceForwardCheckInterval)
-	defer announceFwdTicker.Stop()
+	// Armed only while a delayed forward or an interface announce queue is
+	// pending. An idle node must not wake every announceForwardCheckInterval.
+	announceFwd := time.NewTimer(announceForwardCheckInterval)
+	if !announceFwd.Stop() {
+		select {
+		case <-announceFwd.C:
+		default:
+		}
+	}
+	defer announceFwd.Stop()
+	announceFwdArmed := false
+	armAnnounceFwd := func() {
+		if announceFwdArmed {
+			return
+		}
+		announceFwd.Reset(announceForwardCheckInterval)
+		announceFwdArmed = true
+	}
+	runAnnounceFwd := func() {
+		t.runMaintenanceTick(func() {
+			t.processDelayedAnnounceJobs()
+			t.processInterfaceAnnounceQueues()
+		})
+		if t.announceForwardDue() {
+			armAnnounceFwd()
+		}
+	}
 
 	for {
 		select {
@@ -653,15 +680,48 @@ func (t *Transport) startMaintenanceJobs() {
 			})
 		case <-announceTicker.C:
 			t.runMaintenanceTick(t.processAnnounceTable)
-		case <-announceFwdTicker.C:
-			t.runMaintenanceTick(func() {
-				t.processDelayedAnnounceJobs()
-				t.processInterfaceAnnounceQueues()
-			})
+		case <-announceFwd.C:
+			announceFwdArmed = false
+			runAnnounceFwd()
+		case <-t.announceFwdKick:
+			if announceFwdArmed {
+				// The armed timer will observe the job that raised the kick.
+				break
+			}
+			runAnnounceFwd()
 		case <-t.done:
 			return
 		}
 	}
+}
+
+func (t *Transport) kickAnnounceForward() {
+	if t == nil || t.announceFwdKick == nil {
+		return
+	}
+	select {
+	case t.announceFwdKick <- struct{}{}:
+	default:
+	}
+}
+
+func (t *Transport) announceForwardDue() bool {
+	if t == nil {
+		return false
+	}
+	t.pendingAnnounceMu.Lock()
+	pending := len(t.pendingAnnounceJobs) > 0
+	t.pendingAnnounceMu.Unlock()
+	if pending {
+		return true
+	}
+	for _, e := range t.snapshotRegisteredInterfaces() {
+		q, ok := e.iface.(interfaces.OutgoingAnnounceQueue)
+		if ok && q.AnnounceQueueLen() > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 func (t *Transport) sampleInterfaceTraffic() {
@@ -2769,6 +2829,7 @@ func (t *Transport) scheduleAnnounceForward(data []byte, dest hash16, destinatio
 		retries: retries,
 	})
 	t.pendingAnnounceMu.Unlock()
+	t.kickAnnounceForward()
 }
 
 // hasPendingAnnounceForward reports whether an accepted announce for dest is
@@ -3051,11 +3112,18 @@ func announceHops(data []byte) byte {
 }
 
 func (t *Transport) transmitOrQueueAnnounce(outIface common.NetworkInterface, name string, data []byte, dest []byte) error {
+	// Python Transport._outbound never considers interfaces with OUT false.
+	// Without this gate a receive-only interface (outgoing = no, or a
+	// spawned-mode listener) hoards announces on a queue nothing can drain.
+	if !AllowsOutgoing(outIface) {
+		return nil
+	}
 	hops := announceHops(data)
 	if hops > 0 {
 		if q, ok := outIface.(interfaces.OutgoingAnnounceQueue); ok {
 			if q.ShouldQueueAnnounce() {
 				q.QueueOutgoingAnnounce(data, dest, hops, 0)
+				t.kickAnnounceForward()
 				return nil
 			}
 			q.NoteAnnounceSent(len(data))
@@ -3081,15 +3149,20 @@ func (t *Transport) processInterfaceAnnounceQueues() {
 		if !ok {
 			continue
 		}
-		raw, ready := q.NextOutgoingAnnounce()
-		if !ready {
-			continue
+		// Pop until the cap window blocks further sends. One entry per tick
+		// would drain at most 40 Hz while the cap can allow a much faster
+		// pace on high-bitrate interfaces.
+		for {
+			raw, ready := q.NextOutgoingAnnounce()
+			if !ready {
+				break
+			}
+			if err := sendOnInterface(e.iface, raw, ""); err != nil {
+				debug.Log(debug.DebugAll, "Failed to send queued announce", "name", e.name, "error", err)
+				break
+			}
+			announceSent(e.iface, len(raw))
 		}
-		if err := sendOnInterface(e.iface, raw, ""); err != nil {
-			debug.Log(debug.DebugAll, "Failed to send queued announce", "name", e.name, "error", err)
-			continue
-		}
-		announceSent(e.iface, len(raw))
 	}
 }
 
@@ -4297,6 +4370,24 @@ func (t *Transport) handleProofPacket(pkt *packet.Packet, iface common.NetworkIn
 		}
 		debug.Log(debug.DebugVerbose, "No link found for resource proof packet", "link_id", debug.Hex(linkID))
 		return
+	}
+
+	// Receipt proofs for packets on a link are addressed to the link id
+	// (Python Link.prove_packet). Transport._inbound forwards every
+	// non-LRPROOF packet in the link table, then returns. The reverse
+	// table is keyed by the proved packet's truncated hash, so it cannot
+	// carry these. A direct link send otherwise waits out its receipt.
+	if pkt.DestinationType == packet.DestinationLink && len(pkt.Raw) > 0 {
+		linkID := pkt.DestinationHash
+		if len(linkID) > 16 {
+			linkID = linkID[:16]
+		}
+		if t.forwardLinkData(linkID, pkt.Raw, iface) {
+			debug.Log(debug.DebugVerbose, "Relayed link-addressed proof via link table",
+				"link_id", debug.Hex(linkID),
+				"interface", iface.GetName())
+			return
+		}
 	}
 
 	_ = t.forwardReverseProof(pkt, iface)

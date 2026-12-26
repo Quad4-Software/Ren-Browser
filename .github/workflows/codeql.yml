@@ -1,7 +1,7 @@
 # Pinned third-party actions (bump tag and SHA together when upgrading):
 #   actions/checkout@v7.0.1                    3d3c42e5aac5ba805825da76410c181273ba90b1
-#   github/codeql-action/init@v4.39.5          915412ff23e8b7659517e607487dbeae018f2934
-#   github/codeql-action/analyze@v4.39.5       915412ff23e8b7659517e607487dbeae018f2934
+#   github/codeql-action/init@v4.39.7          536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+#   github/codeql-action/analyze@v4.39.7       536ab0cf61cdc964bbc218ac93b5274e7c297b2c
 
 name: CodeQL Advanced
 
@@ -47,7 +47,7 @@ jobs:
             build-mode: none
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
       - name: Checkout repository
@@ -63,13 +63,13 @@ jobs:
           install-linux-deps: "true"
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
           config-file: ./.github/codeql/codeql-config.yml
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           category: "/language:${{matrix.language}}"

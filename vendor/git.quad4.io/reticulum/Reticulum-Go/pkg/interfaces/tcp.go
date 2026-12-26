@@ -345,6 +345,9 @@ func (tc *TCPClientInterface) readLoop() {
 				}
 				return
 			}
+			if !pauseZeroRead(done) {
+				return
+			}
 			continue
 		}
 		feed(buffer[:n])
@@ -585,18 +588,6 @@ type TCPServerInterface struct {
 
 func NewTCPServerInterface(name string, bindAddr string, bindPort int, kissFraming bool, i2pTunneled bool, preferIPv6 bool) (*TCPServerInterface, error) {
 	ts := &TCPServerInterface{
-		BaseInterface: BaseInterface{
-			Name:     name,
-			Mode:     common.IFModeFull,
-			Type:     common.IFTypeTCP,
-			Online:   false,
-			MTU:      common.DefaultMTU,
-			Enabled:  true,
-			Detached: false,
-			// Upstream assigns BITRATE_GUESS to TCP server interfaces. A
-			// zero bitrate would make the announce queue never drain.
-			Bitrate: BitrateGuess,
-		},
 		connections: make(map[string]net.Conn),
 		spawned:     make(map[string]*TCPServerClientInterface),
 		bindAddr:    bindAddr,
@@ -607,6 +598,17 @@ func NewTCPServerInterface(name string, bindAddr string, bindPort int, kissFrami
 		done:        make(chan struct{}),
 		txFrame:     make([]byte, 0, DefaultMTU*2+4),
 	}
+	// Assign the base fields in place. An inline nested literal gets
+	// rewritten by go fix into promoted fields, which need Go 1.27, but
+	// Haiku's bootstrap is Go 1.26. Copying a premade base trips copylocks.
+	ts.Name = name
+	ts.Mode = common.IFModeFull
+	ts.Type = common.IFTypeTCP
+	ts.MTU = common.DefaultMTU
+	ts.Enabled = true
+	// Upstream assigns BITRATE_GUESS to TCP server interfaces. A
+	// zero bitrate would make the announce queue never drain.
+	ts.Bitrate = BitrateGuess
 	ts.SetTunnelsAllowed(true)
 	ts.SetLosslessMedium(true)
 
@@ -874,6 +876,9 @@ func (ts *TCPServerInterface) readFramedLoop(conn net.Conn) {
 			if err != nil {
 				return
 			}
+			if !pauseZeroRead(done) {
+				return
+			}
 			continue
 		}
 		feed(buf[:n])
@@ -973,23 +978,24 @@ type TCPServerClientInterface struct {
 
 func newTCPServerClient(conn net.Conn, ts *TCPServerInterface, peerKey string) *TCPServerClientInterface {
 	c := &TCPServerClientInterface{
-		BaseInterface: BaseInterface{
-			Name:    "Client on " + ts.Name + "@" + peerKey,
-			Mode:    ts.Mode,
-			Type:    common.IFTypeTCP,
-			Online:  true,
-			Enabled: true,
-			MTU:     ts.MTU,
-			Bitrate: ts.Bitrate,
-			In:      true,
-			Out:     true,
-		},
 		conn:        conn,
 		peerKey:     peerKey,
 		parent:      ts,
 		kissFraming: ts.kissFraming,
 		txFrame:     make([]byte, 0, DefaultMTU*2+4),
 	}
+	// Assign the base fields in place. An inline nested literal gets
+	// rewritten by go fix into promoted fields, which need Go 1.27, but
+	// Haiku's bootstrap is Go 1.26. Copying a premade base trips copylocks.
+	c.Name = "Client on " + ts.Name + "@" + peerKey
+	c.Mode = ts.Mode
+	c.Type = common.IFTypeTCP
+	c.Online = true
+	c.Enabled = true
+	c.MTU = ts.MTU
+	c.Bitrate = ts.Bitrate
+	c.In = true
+	c.Out = true
 	// Python copies the listener's routing and identity config onto the
 	// spawned interface (mode, gravity, hop_limiter, costs, IFAC).
 	ts.Mutex.RLock()
@@ -1075,6 +1081,7 @@ func (c *TCPServerClientInterface) readLoop() {
 			if err != nil {
 				break
 			}
+			pauseZeroRead(nil)
 			continue
 		}
 		feed(buf[:n])
@@ -1171,6 +1178,27 @@ func (c *TCPServerClientInterface) Send(data []byte, address string) error {
 	}
 	c.updateBandwidthStats(uint64(len(masked)))
 	return nil
+}
+
+// zeroReadBackoff is the pause after a stream Read returns no bytes and no
+// error. Blocking readers almost never do that. A tight retry would spin.
+const zeroReadBackoff = 50 * time.Millisecond
+
+// pauseZeroRead reports whether the caller should read again. False means done
+// closed during the wait.
+func pauseZeroRead(done <-chan struct{}) bool {
+	timer := time.NewTimer(zeroReadBackoff)
+	defer timer.Stop()
+	if done == nil {
+		<-timer.C
+		return true
+	}
+	select {
+	case <-done:
+		return false
+	case <-timer.C:
+		return true
+	}
 }
 
 func (c *TCPServerClientInterface) Detach() {

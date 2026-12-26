@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Update Reticulum-Go to current master after v1.6.3, including RNS 1.6 interop, receipt-proof, resource, and idle-spin fixes
+- Refresh Go dependencies to golang.org/x/crypto 0.62.0, x/net 0.65.0, x/sys 0.51.0, and x/term 0.49.0
+- Move CI to Node.js 26.15.1 and pnpm 12.30.1, and bump Trivy to 0.77.0
+- Refresh frontend dependencies, including Svelte 5.62.0, Vite 8.4.4, Playwright 1.66.1, DOMPurify 3.5.1, marked 18.4.2, bits-ui 2.24.2, and @lucide/svelte 1.94.0. Keep svelte-check at 4.7.9 because 4.8 requires a TypeScript 7 content mapper for `--tsgo`
+- Re-vendor Go modules with the Wails and Micron patches reapplied and verified
+- Bump pinned GitHub Actions (harden-runner 2.24.1, codeql-action 4.39.7, upload-pages-artifact 5.0.1) and refresh Docker base image digests
+
+### Fixed
+
+- Bound plugin signature zip reads to the declared entry size and the existing archive limits so gosec no longer reports unbounded decompression reads
+
 ## [0.6.4] [released] - 2026-12-09
 
 ### Fixed

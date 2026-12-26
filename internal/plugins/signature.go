@@ -16,6 +16,7 @@ import (
 const (
 	SignatureFileName    = "renbrowser.plugin.rsg"
 	wasmSectionSignature = "renbrowser.signature"
+	maxRSGBytes          = 64 * 1024
 )
 
 var fixedZipModTime = time.Date(1980, 1, 1, 0, 0, 0, 0, time.UTC)
@@ -65,12 +66,7 @@ func VerifyZipSignature(zipPath string) SignatureInfo {
 	for _, f := range reader.File {
 		clean := filepath.Clean(strings.ReplaceAll(f.Name, `\`, "/"))
 		if filepath.Base(clean) == SignatureFileName {
-			rc, openErr := f.Open()
-			if openErr != nil {
-				return SignatureInfo{Present: true, Error: openErr.Error()}
-			}
-			rsgData, err = io.ReadAll(rc)
-			_ = rc.Close() // #nosec G104 -- read complete or error handled below
+			rsgData, err = readZipFileLimited(f, maxRSGBytes)
 			if err != nil {
 				return SignatureInfo{Present: true, Error: err.Error()}
 			}
@@ -218,13 +214,7 @@ func canonicalZipPayload(files []*zip.File) ([]byte, error) {
 	var buf bytes.Buffer
 	w := zip.NewWriter(&buf)
 	for _, item := range entries {
-		rc, err := item.file.Open()
-		if err != nil {
-			_ = w.Close() // #nosec G104 -- cleanup after zip open failure
-			return nil, err
-		}
-		data, err := io.ReadAll(rc)
-		_ = rc.Close() // #nosec G104 -- read complete or error handled below
+		data, err := readZipFileLimited(item.file, maxZipUncompressed)
 		if err != nil {
 			_ = w.Close() // #nosec G104 -- cleanup after zip read failure
 			return nil, err
@@ -336,12 +326,7 @@ func EmbedSignatureInZip(zipPath string, rsgData []byte) error {
 }
 
 func copyZipEntry(writer *zip.Writer, f *zip.File, name string) error {
-	rc, err := f.Open()
-	if err != nil {
-		return err
-	}
-	defer func() { _ = rc.Close() }()
-	data, err := io.ReadAll(rc)
+	data, err := readZipFileLimited(f, maxZipUncompressed)
 	if err != nil {
 		return err
 	}
@@ -356,4 +341,27 @@ func copyZipEntry(writer *zip.Writer, f *zip.File, name string) error {
 	}
 	_, err = entry.Write(data)
 	return err
+}
+
+func readZipFileLimited(f *zip.File, max int64) ([]byte, error) {
+	if max <= 0 {
+		return nil, fmt.Errorf("zip entry size limit is invalid")
+	}
+	if f.UncompressedSize64 > uint64(max) {
+		return nil, fmt.Errorf("zip entry exceeds %d bytes: %s", max, f.Name)
+	}
+	rc, err := f.Open()
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rc.Close() }()
+	limit := int64(f.UncompressedSize64) + 1 // #nosec G115 -- caller bounds this at max
+	data, err := io.ReadAll(io.LimitReader(rc, limit))
+	if err != nil {
+		return nil, err
+	}
+	if uint64(len(data)) > f.UncompressedSize64 {
+		return nil, fmt.Errorf("zip entry exceeds declared size: %s", f.Name)
+	}
+	return data, nil
 }

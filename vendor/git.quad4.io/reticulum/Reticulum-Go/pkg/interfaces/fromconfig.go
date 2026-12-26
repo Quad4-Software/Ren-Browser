@@ -205,14 +205,18 @@ func NewFromConfigWithContext(name string, cfg *common.InterfaceConfig, ctx *Fro
 		if port == "" {
 			port = cfg.Address
 		}
+		// Keep the embedded options in a plain variable: go fix's embedlit
+		// rewrite of the inline nested form needs Go 1.27, but Haiku's
+		// bootstrap is Go 1.26.
+		rnodeOpts := RNodeOptions{
+			Port:                  port,
+			IDInterval:            time.Duration(cfg.IDInterval) * time.Second,
+			Callsign:              cfg.IDCallsign,
+			MaxReconnectTries:     MaxReconnectTriesFromConfig(cfg),
+			PanicOnInterfaceError: ctx != nil && ctx.PanicOnInterfaceError,
+		}
 		opts := RNodeMultiOptions{
-			RNodeOptions: RNodeOptions{
-				Port:                  port,
-				IDInterval:            time.Duration(cfg.IDInterval) * time.Second,
-				Callsign:              cfg.IDCallsign,
-				MaxReconnectTries:     MaxReconnectTriesFromConfig(cfg),
-				PanicOnInterfaceError: ctx != nil && ctx.PanicOnInterfaceError,
-			},
+			RNodeOptions:  rnodeOpts,
 			SubInterfaces: cfg.SubInterfaces,
 		}
 		if ctx != nil {
