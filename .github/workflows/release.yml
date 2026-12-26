@@ -23,8 +23,41 @@ permissions:
   actions: read
 
 jobs:
+  wait-ci:
+    name: Wait for CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - name: Wait for the commit CI run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          appear_deadline=$((SECONDS + 120))
+          run_id=""
+          while [ "$SECONDS" -lt "$appear_deadline" ]; do
+            run_id="$(gh run list --repo "$REPO" --commit "$SHA" --workflow CI --limit 10 --json databaseId,status,conclusion,event --jq '[.[] | select(.event == "push" or .event == "workflow_dispatch")] | .[0].databaseId // empty')"
+            if [ -n "$run_id" ]; then
+              break
+            fi
+            sleep 10
+          done
+          if [ -z "$run_id" ]; then
+            echo "No CI run found for ${SHA}. Release CI will run next."
+            exit 0
+          fi
+          echo "Waiting for CI run ${run_id} on ${SHA}."
+          gh run watch "$run_id" --repo "$REPO" --exit-status
+
   ci:
     name: Require CI
+    needs: wait-ci
     uses: $/.github/workflows/ci.yml
     secrets:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

@@ -17,7 +17,7 @@ const (
 	Tagline            = "Reticulum browser for NomadNet pages."
 	Comments           = "Micron-first mesh browser for NomadNet"
 	Copyright          = "(c) 2026 Quad4"
-	Version            = "0.6.5"
+	Version            = "0.6.6"
 	Homepage           = "https://quad4.io"
 	DataDirName        = ".renbrowser"
 	DBFileName         = "renbrowser.db"

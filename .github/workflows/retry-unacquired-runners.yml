@@ -1,0 +1,57 @@
+name: Retry unacquired runners
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    name: Retry unacquired runners
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - name: Rerun workflows whose jobs never acquired a hosted runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          rerun_if_unacquired() {
+            local workflow="$1"
+            local run_id attempt conclusion
+            while IFS=$'\t' read -r run_id attempt conclusion; do
+              [ -n "$run_id" ] || continue
+              if [ "$attempt" -ge 3 ]; then
+                continue
+              fi
+              if [ "$conclusion" != "failure" ] && [ "$conclusion" != "cancelled" ]; then
+                continue
+              fi
+              unacquired=0
+              while IFS=$'\t' read -r job_conclusion runner steps; do
+                if [ "$job_conclusion" = "cancelled" ] && [ -z "$runner" ] && [ "$steps" = "0" ]; then
+                  unacquired=$((unacquired + 1))
+                fi
+              done < <(gh api --paginate "repos/${REPO}/actions/runs/${run_id}/jobs?filter=latest&per_page=100" --jq '.jobs[] | [.conclusion, (.runner_name // ""), (.steps | length)] | @tsv')
+              if [ "$unacquired" -eq 0 ]; then
+                continue
+              fi
+              echo "Rerunning ${workflow} run ${run_id} after ${unacquired} job(s) never acquired a hosted runner."
+              gh run rerun "$run_id" --repo "$REPO"
+            done < <(gh run list --repo "$REPO" --workflow "$workflow" --limit 8 --json databaseId,attempt,conclusion,status --jq '.[] | select(.status == "completed") | [.databaseId, .attempt, .conclusion] | @tsv')
+          }
+          rerun_if_unacquired CI
+          rerun_if_unacquired Release
+          rerun_if_unacquired Beta
+          rerun_if_unacquired Nightly
+          rerun_if_unacquired iOS
+          rerun_if_unacquired "CodeQL Advanced"
