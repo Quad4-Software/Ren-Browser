@@ -104,6 +104,15 @@ tasks:
       FORMAT: '{{.FORMAT | default "nsis"}}'
       INSTALL_SCOPE: '{{.INSTALL_SCOPE | default "machine"}}'
 
+  package:portable:
+    summary: Creates a portable Windows zip that stores data beside the executable
+    deps:
+      - task: build
+    cmds:
+      - bash "{{.ROOT_DIR}}/build/scripts/package-windows-portable.sh" "{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}.exe" "{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}-{{.ARCH | default ARCH}}-portable.zip"
+    vars:
+      ARCH: '{{.ARCH | default ARCH}}'
+
   generate:syso:
     summary: Generates Windows `.syso` file
     dir: build

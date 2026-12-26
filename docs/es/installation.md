@@ -10,7 +10,9 @@ Obtén el último release para tu sistema en [GitHub Releases](https://github.co
 |------------|---------|-------|
 | Linux x86_64 | `renbrowser-linux-amd64.AppImage` | `chmod +x` y ejecuta. También se incluye un binario simple. |
 | Linux ARM64 | `renbrowser-linux-arm64.AppImage` | Los mismos pasos que en x86_64. |
-| Windows | `renbrowser-windows-amd64.exe` | Ejecuta directamente. No hace falta instalador. |
+| Windows | `renbrowser-windows-amd64-installer.exe` | Instalador NSIS. |
+| Windows portable | `renbrowser-windows-amd64-portable.zip` | Descomprime y ejecuta `renbrowser.exe`. Los datos quedan en la carpeta descomprimida. |
+| Windows exe | `renbrowser-windows-amd64.exe` | Ejecutable independiente. No hace falta instalador. |
 | macOS | `renbrowser-macos-universal.zip` | Descomprime y abre `renbrowser.app`. |
 | Server (Linux x86_64) | `renbrowser-server-linux-amd64` | Binario sin interfaz gráfica para Docker o autoalojamiento. |
 | Android | `renbrowser.apk` | Cuando el pipeline de release lo incluya. |
@@ -32,7 +34,7 @@ Comprueba solo el archivo que descargaste si el archivo de sumas lista muchos ac
 | **Linux AppImage** | Incluye GTK 4, WebKitGTK 6 y otras bibliotecas. No hace falta instalar WebKit aparte. Algunas distros necesitan FUSE o `APPIMAGE_EXTRACT_AND_RUN=1`. |
 | **Linux Flatpak** | Flatpak más el runtime `org.gnome.Platform` (GTK 4 y WebKitGTK 6). |
 | **Binario Linux** | GTK 4 y WebKitGTK 6.0 en tiempo de ejecución (p. ej. Debian/Ubuntu 24.04+, Fedora o Arch). |
-| **Windows `.exe`** | [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Suele estar en Windows 10/11. El instalador NSIS puede instalarlo; el `.exe` portable no. |
+| **Windows `.exe`** | [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Suele estar en Windows 10/11. El instalador NSIS puede instalarlo; el zip portable y el `.exe` independiente no. |
 | **macOS `.app`** | macOS reciente con WebKit del sistema (sin runtime extra). |
 | **Android APK** | Android 5.0+ (API 21+). |
 | **Binario servidor / Docker** | Sin stack gráfico de escritorio. Abre la UI en un navegador del host. |

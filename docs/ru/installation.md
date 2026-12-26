@@ -10,7 +10,9 @@
 |----------|------|------------|
 | Linux x86_64 | `renbrowser-linux-amd64.AppImage` | `chmod +x` и запуск. Есть и обычный бинарник. |
 | Linux ARM64 | `renbrowser-linux-arm64.AppImage` | Как для x86_64. |
-| Windows | `renbrowser-windows-amd64.exe` | Запуск без установщика. |
+| Windows | `renbrowser-windows-amd64-installer.exe` | Установщик NSIS. |
+| Windows portable | `renbrowser-windows-amd64-portable.zip` | Распакуйте и запустите `renbrowser.exe`. Данные хранятся в распакованной папке. |
+| Windows exe | `renbrowser-windows-amd64.exe` | Отдельный исполняемый файл. Установщик не нужен. |
 | macOS | `renbrowser-macos-universal.zip` | Распакуйте и откройте `renbrowser.app`. |
 | Сервер (Linux x86_64) | `renbrowser-server-linux-amd64` | Headless для Docker или своего хостинга. |
 | Android | `renbrowser.apk` | Если пайплайн релиза его публикует. |
@@ -32,7 +34,7 @@ sha256sum -c SHA256SUMS.txt
 | **Linux AppImage** | Включает GTK 4, WebKitGTK 6 и другие библиотеки. Отдельный WebKit не нужен. На некоторых дистрибутивах нужен FUSE или `APPIMAGE_EXTRACT_AND_RUN=1`. |
 | **Linux Flatpak** | Flatpak и runtime `org.gnome.Platform` (GTK 4 и WebKitGTK 6). |
 | **Обычный бинарник Linux** | GTK 4 и WebKitGTK 6.0 (например Debian/Ubuntu 24.04+, Fedora, Arch). |
-| **Windows `.exe`** | [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Обычно уже есть в Windows 10/11. NSIS-установщик может поставить его; portable `.exe` — нет. |
+| **Windows `.exe`** | [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Обычно уже есть в Windows 10/11. NSIS-установщик может поставить его; portable zip и отдельный `.exe` — нет. |
 | **macOS `.app`** | Недавний macOS со встроенным WebKit (отдельный runtime не нужен). |
 | **Android APK** | Android 5.0+ (API 21+). |
 | **Сервер / Docker** | Без GUI-стека. Интерфейс открывается в браузере на хосте. |

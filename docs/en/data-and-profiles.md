@@ -14,6 +14,8 @@ Ren Browser stores bookmarks, history, tabs, settings, and discovery cache on di
 
 On first launch after an upgrade, `state.json` imports into SQLite automatically.
 
+The Windows portable zip keeps the same layout beside `renbrowser.exe`. A `portable` marker file in that folder, `--portable`, or `REN_BROWSER_PORTABLE=1` selects this mode.
+
 ## What SQLite holds
 
 Typical tables and blobs include:

@@ -10,7 +10,9 @@
 |----------------|---------|------|
 | Linux x86_64 | `renbrowser-linux-amd64.AppImage` | `chmod +x` してから実行。プレーンバイナリも同梱。 |
 | Linux ARM64 | `renbrowser-linux-arm64.AppImage` | x86_64 と同じ手順。 |
-| Windows | `renbrowser-windows-amd64.exe` | そのまま実行。インストーラー不要。 |
+| Windows | `renbrowser-windows-amd64-installer.exe` | NSIS インストーラー。 |
+| Windows ポータブル | `renbrowser-windows-amd64-portable.zip` | 展開して `renbrowser.exe` を実行。データは展開先フォルダーに保存されます。 |
+| Windows exe | `renbrowser-windows-amd64.exe` | 単体の実行ファイル。インストーラー不要。 |
 | macOS | `renbrowser-macos-universal.zip` | 解凍して `renbrowser.app` を開く。 |
 | サーバー（Linux x86_64） | `renbrowser-server-linux-amd64` | Docker またはセルフホスティング用ヘッドレスバイナリ。 |
 | サーバー（Linux ARM64） | `renbrowser-server-linux-arm64` | Raspberry Pi 3/4/5 および他の 64 ビット ARM ボード。 |

@@ -10,7 +10,9 @@ Laden Sie das neueste Release für Ihr System von [GitHub Releases](https://gith
 |-----------|-------|----------|
 | Linux x86_64 | `renbrowser-linux-amd64.AppImage` | `chmod +x`, dann ausführen. Eine einfache Binärdatei ist ebenfalls enthalten. |
 | Linux ARM64 | `renbrowser-linux-arm64.AppImage` | Dieselben Schritte wie bei x86_64. |
-| Windows | `renbrowser-windows-amd64.exe` | Direkt ausführen. Kein Installer nötig. |
+| Windows | `renbrowser-windows-amd64-installer.exe` | NSIS-Installer. |
+| Windows portable | `renbrowser-windows-amd64-portable.zip` | Entpacken und `renbrowser.exe` starten. Daten bleiben im entpackten Ordner. |
+| Windows exe | `renbrowser-windows-amd64.exe` | Eigenständige ausführbare Datei. Kein Installer nötig. |
 | macOS | `renbrowser-macos-universal.zip` | Entpacken und `renbrowser.app` öffnen. |
 | Server (Linux x86_64) | `renbrowser-server-linux-amd64` | Headless-Binärdatei für Docker oder Self-Hosting. |
 | Android | `renbrowser.apk` | Wenn die Release-Pipeline sie enthält. |
@@ -32,7 +34,7 @@ Prüfen Sie nur die Datei, die Sie heruntergeladen haben, wenn die Summendatei v
 | **Linux AppImage** | Bindelt GTK 4, WebKitGTK 6 und weitere Bibliotheken. Kein separates WebKit nötig. Manche Distributionen brauchen FUSE oder `APPIMAGE_EXTRACT_AND_RUN=1`. |
 | **Linux Flatpak** | Flatpak plus die Laufzeit `org.gnome.Platform` (GTK 4 und WebKitGTK 6). |
 | **Linux-Binärdatei** | GTK 4 und WebKitGTK 6.0 zur Laufzeit (z. B. Debian/Ubuntu 24.04+, Fedora, Arch). |
-| **Windows `.exe`** | [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Meist auf Windows 10/11 vorhanden. Der NSIS-Installer kann sie nachinstallieren; die portable `.exe` nicht. |
+| **Windows `.exe`** | [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Meist auf Windows 10/11 vorhanden. Der NSIS-Installer kann sie nachinstallieren; das portable Zip und die standalone `.exe` nicht. |
 | **macOS `.app`** | Aktuelles macOS mit systemeigenem WebKit (kein Extra-Runtime). |
 | **Android APK** | Android 5.0+ (API 21+). |
 | **Server-Binärdatei / Docker** | Kein Desktop-GUI-Stack. UI im Browser des Hosts öffnen. |

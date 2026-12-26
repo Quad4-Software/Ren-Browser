@@ -7,9 +7,24 @@ import (
 )
 
 var dataRoot string
+var portable bool
 
 func SetDataRoot(root string) {
 	dataRoot = root
+}
+
+// IsPortable reports whether this process stores data beside the executable.
+func IsPortable() bool {
+	return portable
+}
+
+// WebViewUserDataPath returns the portable WebView2 data directory.
+// An empty string means the platform default should be used.
+func WebViewUserDataPath() string {
+	if !portable {
+		return ""
+	}
+	return filepath.Join(DataRoot(), ".renbrowser", "webview")
 }
 
 func DataRoot() string {

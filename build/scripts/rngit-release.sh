@@ -23,6 +23,7 @@ will expect the required artifacts to already be present in the --dist directory
 Artifacts:
   renbrowser-linux-amd64
   renbrowser-windows-amd64.exe
+  renbrowser-windows-amd64-portable.zip
   renbrowser-server-linux-amd64
   renbrowser-android.apk (signed release)
 
@@ -105,6 +106,7 @@ if [[ "${SKIP_BUILD}" == "false" ]]; then
   echo "Building Windows amd64 binary..."
   task windows:build ARCH=amd64
   install -m 644 bin/renbrowser.exe "${DIST_DIR}/renbrowser-windows-amd64.exe"
+  bash build/scripts/package-windows-portable.sh bin/renbrowser.exe "${DIST_DIR}/renbrowser-windows-amd64-portable.zip"
   rm -f bin/renbrowser.exe
 
   echo "Building Linux amd64 server binary..."

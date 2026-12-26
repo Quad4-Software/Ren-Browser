@@ -11,7 +11,9 @@ Get the latest release for your system from [GitHub Releases](https://github.com
 | Linux x86_64 | `renbrowser-linux-amd64.AppImage` | `chmod +x` then run. A plain binary is also included. |
 | Linux ARM64 | `renbrowser-linux-arm64.AppImage` | Same steps as x86_64. |
 | Linux Arch | `renbrowser-linux-amd64.pkg.tar.zst` / `renbrowser-linux-arm64.pkg.tar.zst` | `sudo pacman -U` the package for your CPU. |
-| Windows | `renbrowser-windows-amd64.exe` | Run directly. No installer required. |
+| Windows | `renbrowser-windows-amd64-installer.exe` | NSIS installer. |
+| Windows portable | `renbrowser-windows-amd64-portable.zip` | Unzip and run `renbrowser.exe`. Data stays in the unzipped folder. |
+| Windows exe | `renbrowser-windows-amd64.exe` | Standalone executable. No installer required. |
 | macOS | `renbrowser-macos-universal.zip` | Unzip and open `renbrowser.app`. |
 | Server (Linux x86_64) | `renbrowser-server-linux-amd64` | Headless binary for Docker or self-hosting. |
 | Server (Linux ARM64) | `renbrowser-server-linux-arm64` | Raspberry Pi 3/4/5 and other 64-bit ARM boards. |
@@ -38,7 +40,7 @@ Check only the file you downloaded if the sums file lists many assets.
 | **Linux Flatpak** | Flatpak plus the `org.gnome.Platform` runtime (GTK 4 and WebKitGTK 6). |
 | **Linux Arch package** | GTK 4 and WebKitGTK 6.0 from pacman. Install with `sudo pacman -U renbrowser-linux-*.pkg.tar.zst`. |
 | **Linux plain binary** | GTK 4 and WebKitGTK 6.0 at runtime (for example on Debian/Ubuntu 24.04+, Fedora, or Arch). |
-| **Windows `.exe`** | [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Usually on Windows 10/11. The NSIS installer can install it; the portable `.exe` does not. |
+| **Windows `.exe`** | [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Usually on Windows 10/11. The NSIS installer can install it; the portable zip and standalone `.exe` do not. |
 | **macOS `.app`** | Recent macOS with system WebKit (no extra runtime). |
 | **Android APK** | Android 5.0+ (API 21+). Universal APK covers arm64 and 32-bit ARM devices. |
 | **Server binary / Docker** | No desktop GUI stack. Use any browser on the host for the UI. Release server builds: Linux amd64/arm64/armv6, FreeBSD amd64/arm64, OpenBSD/NetBSD amd64. |

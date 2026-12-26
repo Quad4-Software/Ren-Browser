@@ -31,6 +31,7 @@ REF_SIZES["renbrowser-server-windows-amd64.exe"]=35.91
 REF_SIZES["renbrowser-server-windows7-amd64.exe"]=35.91
 REF_SIZES["renbrowser-windows-amd64-installer.exe"]=15.06
 REF_SIZES["renbrowser-windows-amd64.exe"]=36.43
+REF_SIZES["renbrowser-windows-amd64-portable.zip"]=36.50
 
 # Baselines are the 0.6.3 release build sizes (Go 1.27.5, TinyGo 0.45.0).
 # Keep a 15% ceiling so large regressions fail.

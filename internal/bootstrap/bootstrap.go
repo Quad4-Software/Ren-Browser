@@ -16,6 +16,7 @@ import (
 	"renbrowser/internal/brand"
 	"renbrowser/internal/config"
 	"renbrowser/internal/nomadnet"
+	"renbrowser/internal/paths"
 	"renbrowser/internal/plugins"
 	"renbrowser/internal/serverlog"
 	"renbrowser/internal/servermw"
@@ -93,6 +94,7 @@ func newWailsApp(browserSvc *app.BrowserService, pluginHost *app.PluginHost, plu
 		},
 		Windows: application.WindowsOptions{
 			DisableQuitOnLastWindowClosed: false,
+			WebviewUserDataPath:           paths.WebViewUserDataPath(),
 		},
 		Linux: application.LinuxOptions{
 			ProgramName: brand.Slug,

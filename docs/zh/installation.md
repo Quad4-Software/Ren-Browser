@@ -10,7 +10,9 @@
 |------|------|------|
 | Linux x86_64 | `renbrowser-linux-amd64.AppImage` | `chmod +x` 后运行。同时包含普通二进制文件。 |
 | Linux ARM64 | `renbrowser-linux-arm64.AppImage` | 步骤与 x86_64 相同。 |
-| Windows | `renbrowser-windows-amd64.exe` | 直接运行，无需安装程序。 |
+| Windows | `renbrowser-windows-amd64-installer.exe` | NSIS 安装程序。 |
+| Windows 便携版 | `renbrowser-windows-amd64-portable.zip` | 解压后运行 `renbrowser.exe`。数据保存在解压目录中。 |
+| Windows exe | `renbrowser-windows-amd64.exe` | 独立可执行文件，无需安装程序。 |
 | macOS | `renbrowser-macos-universal.zip` | 解压后打开 `renbrowser.app`。 |
 | 服务器（Linux x86_64） | `renbrowser-server-linux-amd64` | 用于 Docker 或自托管的无头二进制文件。 |
 | 服务器（Linux ARM64） | `renbrowser-server-linux-arm64` | Raspberry Pi 3/4/5 及其他 64 位 ARM 开发板。 |

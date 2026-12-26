@@ -86,6 +86,7 @@ func ParseFlags() Runtime {
 		flag.StringVar(&cfg.LogLevel, "log-level", "", "Server log level: debug, info, warn, error")
 		flag.BoolVar(&cfg.Headless, "headless", false, "Run in headless mode (exit immediately after startup/self-check)")
 		flag.BoolVar(&cfg.SelfCheck, "self-check", false, "Run internal diagnostics and exit with code 0 if healthy, 1 otherwise")
+		flag.Bool("portable", false, "Store data beside the executable (also enabled by a portable marker file)")
 		flag.Parse()
 		LoadDotEnv("")
 		parsedRuntime = ApplyEnv(cfg)

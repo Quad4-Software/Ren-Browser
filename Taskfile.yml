@@ -330,6 +330,11 @@ tasks:
     cmds:
       - task: "{{.GOOS}}:package"
 
+  package:windows:portable:
+    desc: Package a portable Windows zip
+    cmds:
+      - task: windows:package:portable
+
   package:windows:
     desc: Package Ren Browser for Windows (NSIS installer)
     cmds:

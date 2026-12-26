@@ -43,7 +43,7 @@ Grab the latest release for your system from [GitHub Releases](https://github.co
 | **Linux Flatpak** | Flatpak plus the `org.gnome.Platform` runtime (GTK 4 and WebKitGTK 6). The app bundle does not ship those runtimes itself. |
 | **Linux Arch package** | GTK 4 and WebKitGTK 6.0 from pacman (`sudo pacman -U renbrowser-linux-*.pkg.tar.zst`). |
 | **Linux plain binary** | GTK 4 and WebKitGTK 6.0 at runtime, for example `libgtk-4-1` and `libwebkitgtk-6.0-4` on Debian/Ubuntu 24.04+, Fedora, or Arch. |
-| **Windows `.exe`** | [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Usually already on Windows 10/11. The NSIS installer can install it if missing; the portable `.exe` does not. |
+| **Windows `.exe`** | [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Usually already on Windows 10/11. The NSIS installer can install it if missing; the portable zip and standalone `.exe` do not. |
 | **macOS `.app`** | Recent macOS with the system WebKit framework (no extra browser runtime to install). |
 | **Android APK** | Android 5.0 or newer (API 21+). Universal APK covers arm64 and 32-bit ARM. |
 | **Server binary / Docker** | No desktop GUI stack. Static Linux/FreeBSD/NetBSD builds; OpenBSD may link against the system libc. Docker image is linux amd64 only. |
