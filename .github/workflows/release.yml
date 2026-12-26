@@ -27,12 +27,15 @@ jobs:
     name: Wait for CI
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    outputs:
+      ci_passed: ${{ steps.wait.outputs.ci_passed }}
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
       - name: Wait for the commit CI run
+        id: wait
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -50,14 +53,17 @@ jobs:
           done
           if [ -z "$run_id" ]; then
             echo "No CI run found for ${SHA}. Release CI will run next."
+            echo "ci_passed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           echo "Waiting for CI run ${run_id} on ${SHA}."
           gh run watch "$run_id" --repo "$REPO" --exit-status
+          echo "ci_passed=true" >> "$GITHUB_OUTPUT"
 
   ci:
     name: Require CI
     needs: wait-ci
+    if: needs.wait-ci.outputs.ci_passed != 'true'
     uses: $/.github/workflows/ci.yml
     secrets:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -65,7 +71,10 @@ jobs:
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
   build:
-    needs: ci
+    needs:
+      - wait-ci
+      - ci
+    if: ${{ !cancelled() && needs.wait-ci.result == 'success' && (needs.ci.result == 'success' || needs.ci.result == 'skipped') }}
     uses: $/.github/workflows/desktop-build.yml
     with:
       channel: release

@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.6.6] [released] - 2026-12-26
+## [0.6.7] [released] - 2026-12-26
+
+### Fixed
+
+- Skip the second CI pass on a tagged release when that commit already passed CI
+
+## [0.6.6] [skipped] - 2026-12-26
 
 ### Fixed
 
