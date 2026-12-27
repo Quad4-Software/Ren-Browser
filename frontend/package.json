@@ -30,7 +30,7 @@
   "dependencies": {
     "@lucide/svelte": "1.94.0",
     "@wailsio/runtime": "3.1.0",
-    "bits-ui": "2.24.2",
+    "bits-ui": "2.24.3",
     "dompurify": "3.5.1",
     "jszip": "^3.10.2",
     "marked": "18.4.2",
